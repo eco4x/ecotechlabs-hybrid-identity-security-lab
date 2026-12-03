@@ -36,10 +36,9 @@ Suggested evidence filename: `WS-04-server-hostname.png`
 - Attached-to mode: NAT.
 - Virtual cable connected.
 - Initial guest IPv4 reported earlier: `10.0.2.15`.
-- Latest screenshot: guest IPv4 `10.0.2.10`, subnet mask `255.255.255.0`.
-- Default gateway: `10.0.2.2`.
-- DNS server configured in latest screenshot: `10.0.2.2`.
-- DHCP/static state and reason for address change remain to be verified.
+- Latest `ipconfig /all` screenshot: DHCP disabled (`No`), IPv4 `10.0.2.10`, subnet mask `255.0.0.0`, default gateway `10.0.2.2`, DNS server `10.0.2.2`.
+- The address is manually configured. The observed `/8` mask is too broad for the intended VirtualBox NAT `10.0.2.0/24` network; correction to `255.255.255.0` is pending.
+- Earlier output showed DHCP enabled and IPv4 `10.0.2.15`; the guest's network settings were changed between observations.
 
 ## Entry 004 — Connectivity and DNS troubleshooting
 
@@ -58,15 +57,16 @@ Separate basic IP connectivity from DNS name-resolution behaviour before install
 | `nslookup google.com 10.0.2.3` | Pass | Explicit query to `10.0.2.3` returned a non-authoritative answer for `google.com` (IPv4 `192.178.54.174` and an IPv6 address) |
 
 ### Interpretation
-The successful gateway and external-IP pings show that basic IP connectivity is working. The default lookup through `10.0.2.2` timed out, while an explicit lookup through `10.0.2.3` succeeded. This confirms that DNS resolution is possible through `10.0.2.3`; it does not yet establish why the guest received `10.0.2.2` as its configured DNS server or whether `10.0.2.3` is the correct long-term resolver for this VM.
+The successful gateway and external-IP pings show that basic IP connectivity is working. The latest screenshot confirms a manually configured address (`10.0.2.10`) with an incorrect broad subnet mask (`255.0.0.0`) and DNS server `10.0.2.2`. The default lookup through `10.0.2.2` timed out, while an explicit lookup through `10.0.2.3` succeeded. The network mask must be corrected and DNS behaviour retested before AD DS deployment.
 
 ### Next actions
-1. Verify whether the guest is using DHCP or a manually assigned address.
-2. Confirm the intended DNS configuration for this VirtualBox NAT setup and why the configured resolver differs from the working explicit resolver.
-3. Apply only a justified configuration change, then retest normal `nslookup google.com` without specifying a server.
-4. Do not install/promote AD DS until the DNS plan is understood.
+1. Correct the IPv4 subnet mask from `255.0.0.0` to `255.255.255.0` for the intended `10.0.2.0/24` VirtualBox NAT network.
+2. Keep the static address and gateway only after verifying they are appropriate for the NAT network.
+3. Configure the intended resolver based on the observed successful explicit query to `10.0.2.3`, then retest normal `nslookup google.com`.
+4. Do not install/promote AD DS until the network configuration and normal DNS lookup are verified.
 
 ### Evidence
+- `ipconfig /all` screenshot confirms DHCP disabled, IPv4 `10.0.2.10`, mask `255.0.0.0`, gateway and DNS `10.0.2.2` (captured in conversation; repository upload pending).
 - Latest network and DNS test screenshot: `NET-03-ip-connectivity-and-dns-test.png` (captured in conversation; repository upload still pending).
 - Earlier successful gateway ping screenshot: `NET-04-gateway-connectivity.png` (captured in conversation; repository upload still pending).
 
