@@ -31,9 +31,9 @@ This is a learning lab, not a production deployment. All identities and organisa
 | Server hostname | `ETL-DC01` |
 | Virtual network | Adapter 1 enabled; NAT; virtual cable connected |
 | Current guest IPv4 (latest screenshot) | `10.0.2.10` |
-| Subnet mask | `255.255.255.0` |
+| Subnet mask (observed) | `255.0.0.0` — incorrect for the intended VirtualBox NAT `/24` network; correction pending |
 | Default gateway | `10.0.2.2` |
-| DNS server configured | `10.0.2.2` |
+| DNS server configured | `10.0.2.2` — default lookup timed out; correction/verification pending |
 | Gateway connectivity | Successful: 4/4 replies to `10.0.2.2` |
 | External IP connectivity | Successful: 4/4 replies to `8.8.8.8` |
 | DNS lookup via configured server | Failed: `nslookup google.com` timed out against `10.0.2.2` |
@@ -46,7 +46,7 @@ Earlier network inspection showed `10.0.2.15`; the latest screenshot shows `10.0
 
 ## Network troubleshooting finding
 
-The VM can reach its NAT gateway and an external IP address. A normal `nslookup google.com` request timed out against the configured DNS server `10.0.2.2`, but an explicit query to `10.0.2.3` successfully returned records for `google.com`. This shows that DNS resolution is possible through `10.0.2.3`; the reason the guest is configured to use `10.0.2.2` still needs investigation. The normal lookup must work reliably before AD DS deployment; domain-controller DNS will later need to point to the appropriate local DNS service.
+The VM can reach its NAT gateway and an external IP address. The latest `ipconfig /all` output shows DHCP disabled, IPv4 `10.0.2.10`, subnet mask `255.0.0.0`, gateway `10.0.2.2`, and DNS `10.0.2.2`. The subnet mask is not appropriate for the intended VirtualBox NAT `/24` network and needs correction to `255.255.255.0`. A normal `nslookup google.com` request timed out against `10.0.2.2`, while an explicit query to `10.0.2.3` returned records. After correcting the mask, set and verify the intended DNS resolver; do not proceed to AD DS until ordinary name resolution is reliable.
 
 ## Intended architecture
 
