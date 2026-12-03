@@ -2,7 +2,7 @@
 
 > A hands-on, evidence-led project exploring Windows Server identity infrastructure, Active Directory, and Microsoft Entra ID concepts.
 
-**Status:** In progress — Windows Server installed; network preparation underway  
+**Status:** In progress — Windows Server installed; network troubleshooting underway  
 **Environment:** Oracle VirtualBox · Windows Server 2022 Standard Evaluation (Desktop Experience)  
 **Project owner:** EcoTechLabs
 
@@ -30,14 +30,22 @@ This is a learning lab, not a production deployment. All identities and organisa
 | Guest OS | Windows Server 2022 Standard Evaluation, Desktop Experience |
 | Server hostname | `ETL-DC01` |
 | Virtual network | Adapter 1 enabled; NAT; virtual cable connected |
-| Initial guest IPv4 | `10.0.2.15` (DHCP) |
-| Initial gateway | `10.0.2.2` |
-| Initial DNS reported | `192.168.137.1` — requires investigation |
+| Current guest IPv4 (latest screenshot) | `10.0.2.10` |
+| Subnet mask | `255.255.255.0` |
+| Default gateway | `10.0.2.2` |
+| DNS server configured | `10.0.2.2` |
+| Gateway connectivity | Successful: 4/4 replies to `10.0.2.2` |
+| External IP connectivity | Successful: 4/4 replies to `8.8.8.8` |
+| DNS lookup test | Failed: `nslookup google.com` timed out against `10.0.2.2` |
 | VM memory shown in Server Manager | 2 GB |
 | VM virtual disk shown in Server Manager | Approximately 29.92 GB |
 | AD DS role | Not yet verified as installed |
 
-These are initial observations, not a final recommended configuration. Network and DNS settings must be validated before domain-controller promotion.
+Earlier network inspection showed `10.0.2.15`; the latest screenshot shows `10.0.2.10`. The reason for the address change and the DHCP/static state still need to be verified. Do not treat either address as a final static assignment yet.
+
+## Network troubleshooting finding
+
+The VM can reach its NAT gateway and an external IP address, but the configured DNS server at `10.0.2.2` did not answer the `nslookup google.com` request. This isolates the observed issue to DNS name resolution rather than basic IP connectivity. DNS must be investigated and corrected before AD DS deployment; domain-controller DNS will later need to point to the appropriate local DNS service.
 
 ## Intended architecture
 
@@ -72,6 +80,9 @@ Any Entra integration will be considered only after the local domain is healthy 
 - [x] Initial Windows Server VM installation.
 - [x] Rename server to `ETL-DC01`.
 - [x] Inspect VirtualBox Adapter 1 and confirm NAT mode.
+- [x] Confirm NAT gateway reachability from the guest.
+- [x] Confirm external IP reachability from the guest.
+- [ ] Resolve DNS lookup timeout and verify DNS behaviour.
 - [ ] Validate network configuration and choose a stable addressing approach.
 - [ ] Install AD DS and DNS.
 - [ ] Promote server to a new lab forest and validate domain health.
@@ -87,10 +98,6 @@ Any Entra integration will be considered only after the local domain is healthy 
 Each screenshot should have a clear filename, phase, date, explanation, expected result, actual result, and any limitation. Screenshots are evidence of a particular observed state; they do not by themselves prove that a control is effective.
 
 Never commit passwords, recovery codes, tokens, private keys, personal data, real employee information, or sensitive tenant details. Redact identifiers and network details that are not necessary for public demonstration. Keep original evidence private and publish sanitised copies only if the repository is made public.
-
-## Current progress
-
-Windows Server 2022 Standard Evaluation with Desktop Experience has been installed in VirtualBox. The server has been renamed `ETL-DC01`. Server Manager has been opened, and the VM's first network adapter has been observed using NAT. The guest initially received an address through DHCP. Network validation is the next task; AD DS deployment has not yet been recorded as complete.
 
 ## Honest reporting
 
