@@ -55,14 +55,15 @@ Separate basic IP connectivity from DNS name-resolution behaviour before install
 | `ping 10.0.2.2` | Pass | 4 sent, 4 received, 0% loss |
 | `ping 8.8.8.8` | Pass | 4 sent, 4 received, 0% loss |
 | `nslookup google.com` | Fail | DNS server shown as Unknown at `10.0.2.2`; repeated DNS request timeouts |
+| `nslookup google.com 10.0.2.3` | Pass | Explicit query to `10.0.2.3` returned a non-authoritative answer for `google.com` (IPv4 `192.178.54.174` and an IPv6 address) |
 
 ### Interpretation
-The successful gateway and external-IP pings show that basic IP connectivity is working. The failed name lookup indicates that DNS resolution is not currently working through the configured DNS server. This is a DNS troubleshooting finding, not evidence that internet connectivity is entirely unavailable.
+The successful gateway and external-IP pings show that basic IP connectivity is working. The default lookup through `10.0.2.2` timed out, while an explicit lookup through `10.0.2.3` succeeded. This confirms that DNS resolution is possible through `10.0.2.3`; it does not yet establish why the guest received `10.0.2.2` as its configured DNS server or whether `10.0.2.3` is the correct long-term resolver for this VM.
 
 ### Next actions
 1. Verify whether the guest is using DHCP or a manually assigned address.
-2. Investigate the VirtualBox NAT DNS behaviour and the host's DNS forwarding path.
-3. Retest name resolution after any justified change.
+2. Confirm the intended DNS configuration for this VirtualBox NAT setup and why the configured resolver differs from the working explicit resolver.
+3. Apply only a justified configuration change, then retest normal `nslookup google.com` without specifying a server.
 4. Do not install/promote AD DS until the DNS plan is understood.
 
 ### Evidence
