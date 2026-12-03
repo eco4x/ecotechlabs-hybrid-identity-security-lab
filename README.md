@@ -36,7 +36,8 @@ This is a learning lab, not a production deployment. All identities and organisa
 | DNS server configured | `10.0.2.2` |
 | Gateway connectivity | Successful: 4/4 replies to `10.0.2.2` |
 | External IP connectivity | Successful: 4/4 replies to `8.8.8.8` |
-| DNS lookup test | Failed: `nslookup google.com` timed out against `10.0.2.2` |
+| DNS lookup via configured server | Failed: `nslookup google.com` timed out against `10.0.2.2` |
+| Explicit DNS test | Passed: `nslookup google.com 10.0.2.3` returned a non-authoritative answer (IPv4 `192.178.54.174` plus an IPv6 address) |
 | VM memory shown in Server Manager | 2 GB |
 | VM virtual disk shown in Server Manager | Approximately 29.92 GB |
 | AD DS role | Not yet verified as installed |
@@ -45,7 +46,7 @@ Earlier network inspection showed `10.0.2.15`; the latest screenshot shows `10.0
 
 ## Network troubleshooting finding
 
-The VM can reach its NAT gateway and an external IP address, but the configured DNS server at `10.0.2.2` did not answer the `nslookup google.com` request. This isolates the observed issue to DNS name resolution rather than basic IP connectivity. DNS must be investigated and corrected before AD DS deployment; domain-controller DNS will later need to point to the appropriate local DNS service.
+The VM can reach its NAT gateway and an external IP address. A normal `nslookup google.com` request timed out against the configured DNS server `10.0.2.2`, but an explicit query to `10.0.2.3` successfully returned records for `google.com`. This shows that DNS resolution is possible through `10.0.2.3`; the reason the guest is configured to use `10.0.2.2` still needs investigation. The normal lookup must work reliably before AD DS deployment; domain-controller DNS will later need to point to the appropriate local DNS service.
 
 ## Intended architecture
 
